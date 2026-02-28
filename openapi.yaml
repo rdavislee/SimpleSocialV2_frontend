@@ -1,0 +1,1315 @@
+openapi: 3.0.3
+info:
+  title: SimpleSocialV2 API
+  version: 1.0.0
+  description: A simple social media application API where users can share image-based posts with friends, manage profiles, and send direct messages.
+servers:
+  - url: /
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    User:
+      type: object
+      properties:
+        _id:
+          type: string
+        email:
+          type: string
+          format: email
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Profile:
+      type: object
+      properties:
+        _id:
+          type: string
+        userId:
+          type: string
+        username:
+          type: string
+        name:
+          type: string
+        bio:
+          type: string
+        profilePictureUrl:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Post:
+      type: object
+      properties:
+        _id:
+          type: string
+        author:
+          $ref: '#/components/schemas/Profile'
+        content:
+          type: object
+          properties:
+            imageUrl:
+              type: string
+            caption:
+              type: string
+        likeCount:
+          type: integer
+        commentCount:
+          type: integer
+        isLiked:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Comment:
+      type: object
+      properties:
+        _id:
+          type: string
+        postId:
+          type: string
+        author:
+          $ref: '#/components/schemas/Profile'
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Message:
+      type: object
+      properties:
+        _id:
+          type: string
+        sender:
+          $ref: '#/components/schemas/Profile'
+        recipient:
+          $ref: '#/components/schemas/Profile'
+        content:
+          type: object
+          properties:
+            text:
+              type: string
+            photoUrl:
+              type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+paths:
+  /auth/register:
+    post:
+      summary: Register a new user
+      description: |
+        PURPOSE: Create a new user account and start a session.
+        CONCEPTS: Authenticating, Sessioning.
+        ACTIONS: Calls Authenticating.register, then Sessioning.create.
+        SIDE EFFECTS: None.
+        PREREQUISITES: None.
+        RESPONSE: Returns accessToken and refreshToken.
+        ERRORS: 400 if email exists or invalid format.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 128
+      responses:
+        '201':
+          description: User registered
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken:
+                    type: string
+                  refreshToken:
+                    type: string
+
+  /auth/login:
+    post:
+      summary: Log in a user
+      description: |
+        PURPOSE: Authenticate existing user.
+        CONCEPTS: Authenticating, Sessioning.
+        ACTIONS: Calls Authenticating.login, then Sessioning.create.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must exist.
+        RESPONSE: Returns accessToken and refreshToken.
+        ERRORS: 401 on invalid credentials.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: User logged in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken:
+                    type: string
+                  refreshToken:
+                    type: string
+
+  /auth/logout:
+    post:
+      summary: Log out a user
+      description: |
+        PURPOSE: End user session.
+        CONCEPTS: Sessioning.
+        ACTIONS: Calls Sessioning.delete(refreshToken).
+        SIDE EFFECTS: None.
+        PREREQUISITES: Valid refresh token.
+        RESPONSE: Empty object.
+        ERRORS: 400 if token invalid.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /auth/refresh:
+    post:
+      summary: Refresh access token
+      description: |
+        PURPOSE: Obtain new token pair.
+        CONCEPTS: Sessioning.
+        ACTIONS: Calls Sessioning.refresh.
+        SIDE EFFECTS: Revokes old session.
+        PREREQUISITES: Valid refresh token.
+        RESPONSE: New accessToken and refreshToken.
+        ERRORS: 401 if token invalid/expired.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Tokens refreshed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken:
+                    type: string
+                  refreshToken:
+                    type: string
+
+  /me/profile:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Get own profile
+      description: |
+        PURPOSE: Retrieve the authenticated user's profile.
+        CONCEPTS: Profiling.
+        ACTIONS: Calls Profiling._getProfile.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns the user's profile.
+        ERRORS: 401 if unauthenticated, 404 if not yet created.
+      responses:
+        '200':
+          description: Profile retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profile:
+                    $ref: '#/components/schemas/Profile'
+        '404':
+          description: Not yet created. Expected for new users before onboarding completes.
+    post:
+      security:
+        - bearerAuth: []
+      summary: Create own profile
+      description: |
+        PURPOSE: Set up user profile.
+        CONCEPTS: Profiling.
+        ACTIONS: Calls Profiling.createProfile.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated and not have a profile.
+        RESPONSE: Returns the created profile.
+        ERRORS: 400 if profile already exists or username taken.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, name]
+              properties:
+                username:
+                  type: string
+                  minLength: 3
+                  maxLength: 30
+                  pattern: '^[a-zA-Z0-9_]+$'
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                bio:
+                  type: string
+                  maxLength: 160
+                profilePictureUrl:
+                  type: string
+      responses:
+        '201':
+          description: Profile created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profile:
+                    $ref: '#/components/schemas/Profile'
+    patch:
+      security:
+        - bearerAuth: []
+      summary: Update own profile
+      description: |
+        PURPOSE: Update user profile.
+        CONCEPTS: Profiling.
+        ACTIONS: Calls Profiling.updateProfile.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated and have a profile.
+        RESPONSE: Returns the updated profile.
+        ERRORS: 400 if username taken.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  minLength: 3
+                  maxLength: 30
+                  pattern: '^[a-zA-Z0-9_]+$'
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                bio:
+                  type: string
+                  maxLength: 160
+                profilePictureUrl:
+                  type: string
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profile:
+                    $ref: '#/components/schemas/Profile'
+
+  /profiles:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Search profiles
+      description: |
+        PURPOSE: Search for users by name or username.
+        CONCEPTS: Profiling.
+        ACTIONS: Calls Profiling._searchProfiles.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns a list of matching profiles.
+        ERRORS: 401 if unauthenticated.
+      parameters:
+        - in: query
+          name: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+      responses:
+        '200':
+          description: Profiles found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profiles:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Profile'
+
+  /profiles/{userId}:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Get user profile
+      description: |
+        PURPOSE: Retrieve a specific user's profile and their friendship status with the authenticated user.
+        CONCEPTS: Profiling, Friendships.
+        ACTIONS: Calls Profiling._getProfile, then checks Friendships for status.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns the user's profile and friendshipStatus.
+        ERRORS: 401 if unauthenticated, 404 if not found.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Profile retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profile:
+                    $ref: '#/components/schemas/Profile'
+                  friendshipStatus:
+                    type: string
+                    enum: [none, pending_incoming, pending_outgoing, accepted]
+
+  /media:
+    post:
+      security:
+        - bearerAuth: []
+      summary: Upload media
+      description: |
+        PURPOSE: Upload a media file.
+        CONCEPTS: MediaHosting.
+        ACTIONS: Calls MediaHosting.upload.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns the URL of the uploaded media.
+        ERRORS: 400 if invalid file.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Media uploaded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+
+  /media/{mediaId}:
+    get:
+      summary: Get media
+      description: |
+        PURPOSE: Retrieve a media file.
+        CONCEPTS: MediaHosting.
+        ACTIONS: Calls MediaHosting._getMediaData.
+        SIDE EFFECTS: None.
+        PREREQUISITES: None.
+        RESPONSE: Returns the raw binary data.
+        ERRORS: 404 if not found.
+      parameters:
+        - in: path
+          name: mediaId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Media retrieved
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+
+  /posts:
+    post:
+      security:
+        - bearerAuth: []
+      summary: Create a post
+      description: |
+        PURPOSE: Create an image post.
+        CONCEPTS: Posting, Feed.
+        ACTIONS: Calls Posting.createPost, Feed.addPost.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns the created post.
+        ERRORS: 400 if invalid content.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [imageUrl]
+              properties:
+                imageUrl:
+                  type: string
+                caption:
+                  type: string
+                  maxLength: 2200
+      responses:
+        '201':
+          description: Post created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  post:
+                    $ref: '#/components/schemas/Post'
+
+  /feed:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Get home feed
+      description: |
+        PURPOSE: Retrieve paginated posts from friends.
+        CONCEPTS: Friendships, Feed.
+        ACTIONS: Calls Friendships.getFriends, then Feed.getFeed.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns a list of posts.
+        ERRORS: 401 if unauthenticated.
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - in: query
+          name: skip
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Feed retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  posts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Post'
+
+  /users/{userId}/posts:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Get user posts
+      description: |
+        PURPOSE: Retrieve posts by a specific user.
+        CONCEPTS: Posting.
+        ACTIONS: Calls Posting._getPostsByAuthor.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns a list of posts.
+        ERRORS: 404 if user not found.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - in: query
+          name: skip
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Posts retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  posts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Post'
+
+  /posts/{postId}:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Get a post
+      description: |
+        PURPOSE: Retrieve a specific post.
+        CONCEPTS: Posting.
+        ACTIONS: Calls Posting._getPost.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns the post.
+        ERRORS: 404 if not found.
+      parameters:
+        - in: path
+          name: postId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Post retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  post:
+                    $ref: '#/components/schemas/Post'
+    patch:
+      security:
+        - bearerAuth: []
+      summary: Edit a post
+      description: |
+        PURPOSE: Update post caption.
+        CONCEPTS: Posting.
+        ACTIONS: Calls Posting.editPost.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be the author.
+        RESPONSE: Returns the updated post.
+        ERRORS: 403 if not author, 404 if not found.
+      parameters:
+        - in: path
+          name: postId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                caption:
+                  type: string
+                  maxLength: 2200
+      responses:
+        '200':
+          description: Post updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  post:
+                    $ref: '#/components/schemas/Post'
+    delete:
+      security:
+        - bearerAuth: []
+      summary: Delete a post
+      description: |
+        PURPOSE: Remove a post.
+        CONCEPTS: Posting, Feed, Liking, Commenting.
+        ACTIONS: Calls Posting.deletePost, Feed.removePost, Liking.deleteByItem, Commenting.deleteByItem.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be the author.
+        RESPONSE: Empty object.
+        ERRORS: 403 if not author, 404 if not found.
+      parameters:
+        - in: path
+          name: postId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Post deleted
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /posts/{postId}/likes:
+    post:
+      security:
+        - bearerAuth: []
+      summary: Like a post
+      description: |
+        PURPOSE: Like a post.
+        CONCEPTS: Liking.
+        ACTIONS: Calls Liking.like.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Empty object.
+        ERRORS: 400 if already liked, 404 if post not found.
+      parameters:
+        - in: path
+          name: postId
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Post liked
+          content:
+            application/json:
+              schema:
+                type: object
+    delete:
+      security:
+        - bearerAuth: []
+      summary: Unlike a post
+      description: |
+        PURPOSE: Remove like.
+        CONCEPTS: Liking.
+        ACTIONS: Calls Liking.unlike.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Empty object.
+        ERRORS: 400 if not liked, 404 if post not found.
+      parameters:
+        - in: path
+          name: postId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Post unliked
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /posts/{postId}/comments:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Get comments
+      description: |
+        PURPOSE: Retrieve comments for a post.
+        CONCEPTS: Commenting.
+        ACTIONS: Calls Commenting._getComments.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns a list of comments.
+        ERRORS: 404 if post not found.
+      parameters:
+        - in: path
+          name: postId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Comments retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  comments:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Comment'
+    post:
+      security:
+        - bearerAuth: []
+      summary: Create a comment
+      description: |
+        PURPOSE: Add comment to post.
+        CONCEPTS: Commenting.
+        ACTIONS: Calls Commenting.postComment.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns the created comment.
+        ERRORS: 400 if content empty, 404 if post not found.
+      parameters:
+        - in: path
+          name: postId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+      responses:
+        '201':
+          description: Comment created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  comment:
+                    $ref: '#/components/schemas/Comment'
+
+  /comments/{commentId}:
+    patch:
+      security:
+        - bearerAuth: []
+      summary: Edit a comment
+      description: |
+        PURPOSE: Update comment text.
+        CONCEPTS: Commenting.
+        ACTIONS: Calls Commenting.editComment.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be the author.
+        RESPONSE: Returns the updated comment.
+        ERRORS: 403 if not author, 404 if not found.
+      parameters:
+        - in: path
+          name: commentId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+      responses:
+        '200':
+          description: Comment updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  comment:
+                    $ref: '#/components/schemas/Comment'
+    delete:
+      security:
+        - bearerAuth: []
+      summary: Delete a comment
+      description: |
+        PURPOSE: Remove comment.
+        CONCEPTS: Commenting.
+        ACTIONS: Calls Commenting.deleteComment.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be the author.
+        RESPONSE: Empty object.
+        ERRORS: 403 if not author, 404 if not found.
+      parameters:
+        - in: path
+          name: commentId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Comment deleted
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /friends/requests:
+    post:
+      security:
+        - bearerAuth: []
+      summary: Send friend request
+      description: |
+        PURPOSE: Send a friend request.
+        CONCEPTS: Friendships.
+        ACTIONS: Calls Friendships.sendRequest.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Empty object.
+        ERRORS: 400 if already friends or pending.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId:
+                  type: string
+      responses:
+        '201':
+          description: Request sent
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /friends/requests/incoming:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Get incoming requests
+      description: |
+        PURPOSE: Retrieve pending incoming friend requests.
+        CONCEPTS: Friendships, Profiling.
+        ACTIONS: Calls Friendships.getIncomingRequests, then Profiling._getProfilesByIds.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns a list of profiles.
+        ERRORS: 401 if unauthenticated.
+      responses:
+        '200':
+          description: Requests retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  requests:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Profile'
+
+  /friends/requests/outgoing:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Get outgoing requests
+      description: |
+        PURPOSE: Retrieve pending outgoing friend requests.
+        CONCEPTS: Friendships, Profiling.
+        ACTIONS: Calls Friendships.getOutgoingRequests, then Profiling._getProfilesByIds.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns a list of profiles.
+        ERRORS: 401 if unauthenticated.
+      responses:
+        '200':
+          description: Requests retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  requests:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Profile'
+
+  /friends/requests/{userId}/accept:
+    post:
+      security:
+        - bearerAuth: []
+      summary: Accept friend request
+      description: |
+        PURPOSE: Accept incoming request.
+        CONCEPTS: Friendships.
+        ACTIONS: Calls Friendships.acceptRequest.
+        SIDE EFFECTS: None.
+        PREREQUISITES: Pending request must exist.
+        RESPONSE: Empty object.
+        ERRORS: 400 if no pending request.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Request accepted
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /friends/requests/{userId}/decline:
+    post:
+      security:
+        - bearerAuth: []
+      summary: Decline friend request
+      description: |
+        PURPOSE: Reject incoming request.
+        CONCEPTS: Friendships.
+        ACTIONS: Calls Friendships.declineRequest.
+        SIDE EFFECTS: None.
+        PREREQUISITES: Pending request must exist.
+        RESPONSE: Empty object.
+        ERRORS: 400 if no pending request.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Request declined
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /friends/requests/{userId}:
+    delete:
+      security:
+        - bearerAuth: []
+      summary: Cancel friend request
+      description: |
+        PURPOSE: Revoke pending request.
+        CONCEPTS: Friendships.
+        ACTIONS: Calls Friendships.cancelRequest.
+        SIDE EFFECTS: None.
+        PREREQUISITES: Pending request must exist.
+        RESPONSE: Empty object.
+        ERRORS: 400 if no pending request.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Request canceled
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /friends:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Get friends
+      description: |
+        PURPOSE: Retrieve accepted friends.
+        CONCEPTS: Friendships, Profiling.
+        ACTIONS: Calls Friendships.getFriends, then Profiling._getProfilesByIds.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns a list of profiles.
+        ERRORS: 401 if unauthenticated.
+      responses:
+        '200':
+          description: Friends retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  friends:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Profile'
+
+  /friends/{userId}:
+    delete:
+      security:
+        - bearerAuth: []
+      summary: Unfriend
+      description: |
+        PURPOSE: Remove accepted friend.
+        CONCEPTS: Friendships.
+        ACTIONS: Calls Friendships.unfriend.
+        SIDE EFFECTS: None.
+        PREREQUISITES: Friendship must exist.
+        RESPONSE: Empty object.
+        ERRORS: 400 if not friends.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Unfriended
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /messages/conversations:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Get conversations
+      description: |
+        PURPOSE: Retrieve list of active conversations.
+        CONCEPTS: Messaging, Profiling.
+        ACTIONS: Calls Messaging._getConversationPartners, then Profiling._getProfilesByIds.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns a list of profiles.
+        ERRORS: 401 if unauthenticated.
+      responses:
+        '200':
+          description: Conversations retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Profile'
+
+  /messages/{userId}:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Get messages
+      description: |
+        PURPOSE: Retrieve messages with a specific user.
+        CONCEPTS: Messaging.
+        ACTIONS: Calls Messaging._getMessagesBetween.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns a list of messages.
+        ERRORS: 401 if unauthenticated.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+        - in: query
+          name: skip
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Messages retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Message'
+    post:
+      security:
+        - bearerAuth: []
+      summary: Send message
+      description: |
+        PURPOSE: Send DM.
+        CONCEPTS: Messaging.
+        ACTIONS: Calls Messaging.sendMessage.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns the created message.
+        ERRORS: 400 if content empty.
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                  maxLength: 2000
+                photoUrl:
+                  type: string
+      responses:
+        '201':
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    $ref: '#/components/schemas/Message'
+
+  /messages/{messageId}:
+    delete:
+      security:
+        - bearerAuth: []
+      summary: Delete message
+      description: |
+        PURPOSE: Remove DM.
+        CONCEPTS: Messaging.
+        ACTIONS: Calls Messaging.deleteMessage.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be the sender.
+        RESPONSE: Empty object.
+        ERRORS: 403 if not sender, 404 if not found.
+      parameters:
+        - in: path
+          name: messageId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Message deleted
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /me:
+    delete:
+      security:
+        - bearerAuth: []
+      summary: Delete account
+      description: |
+        PURPOSE: Delete account and all associated data.
+        CONCEPTS: Authenticating, Sessioning, Profiling, Posting, Liking, Commenting, Messaging, MediaHosting, Friendships, Feed.
+        ACTIONS: Calls Authenticating.deleteAuthenticationByUser, and cascading deletes across all concepts.
+        SIDE EFFECTS: Logs user out, removes all data.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Empty object.
+        ERRORS: 401 if unauthenticated.
+      responses:
+        '200':
+          description: Account deleted
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /me/posts:
+    get:
+      security:
+        - bearerAuth: []
+      summary: Get own posts
+      description: |
+        PURPOSE: Retrieve the authenticated user's posts.
+        CONCEPTS: Posting.
+        ACTIONS: Calls Posting._getPostsByAuthor.
+        SIDE EFFECTS: None.
+        PREREQUISITES: User must be authenticated.
+        RESPONSE: Returns a list of posts.
+        ERRORS: 401 if unauthenticated.
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - in: query
+          name: skip
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Posts retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  posts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Post'

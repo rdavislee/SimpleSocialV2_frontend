@@ -1,0 +1,209 @@
+{
+  "iterations": 15,
+  "finalVerdict": "pass",
+  "nodeReviews": [
+    {
+      "nodeId": "root",
+      "issues": [],
+      "verdict": "pass"
+    },
+    {
+      "nodeId": "login",
+      "issues": [],
+      "verdict": "pass"
+    },
+    {
+      "nodeId": "register",
+      "issues": [],
+      "verdict": "pass"
+    },
+    {
+      "nodeId": "setup_profile",
+      "issues": [],
+      "verdict": "pass"
+    },
+    {
+      "nodeId": "home_feed",
+      "issues": [],
+      "verdict": "pass"
+    },
+    {
+      "nodeId": "my_profile",
+      "issues": [],
+      "verdict": "pass"
+    },
+    {
+      "nodeId": "edit_profile",
+      "issues": [],
+      "verdict": "pass"
+    },
+    {
+      "nodeId": "user_profile",
+      "issues": [],
+      "verdict": "pass"
+    },
+    {
+      "nodeId": "create_post",
+      "issues": [],
+      "verdict": "pass"
+    },
+    {
+      "nodeId": "edit_post",
+      "issues": [],
+      "verdict": "pass"
+    },
+    {
+      "nodeId": "post_detail",
+      "issues": [],
+      "verdict": "pass"
+    },
+    {
+      "nodeId": "friends",
+      "issues": [],
+      "verdict": "pass"
+    },
+    {
+      "nodeId": "messages_list",
+      "issues": [],
+      "verdict": "pass"
+    },
+    {
+      "nodeId": "conversation",
+      "issues": [],
+      "verdict": "pass"
+    },
+    {
+      "nodeId": "settings",
+      "issues": [],
+      "verdict": "pass"
+    }
+  ],
+  "buildErrorHistory": [
+    {
+      "iteration": 0,
+      "errors": "src/contexts/AuthContext.tsx(33,24): error TS2339: Property 'profile' does not exist on type 'unknown'.\nsrc/pages/Conversation.tsx(21,25): error TS2339: Property 'messages' does not exist on type 'unknown'.\nsrc/pages/EditPost.tsx(15,24): error TS2339: Property 'post' does not exist on type 'unknown'.\nsrc/pages/EditProfile.tsx(35,25): error TS2339: Property 'profile' does not exist on type 'unknown'.\nsrc/pages/Friends.tsx(22,27): error TS2339: Property 'friends' does not exist on type 'unknown'.\nsrc/pages/Friends.tsx(23,24): error TS2339: Property 'requests' does not exist on type 'unknown'.\nsrc/pages/Friends.tsx(24,24): error TS2339: Property 'requests' does not exist on type 'unknown'.\nsrc/pages/Friends.tsx(37,28): error TS2339: Property 'profiles' does not exist on type 'unknown'.\nsrc/pages/HomeFeed.tsx(14,25): error TS2339: Property 'posts' does not exist on type 'unknown'.\nsrc/pages/Login.tsx(15,24): error TS2339: Property 'accessToken' does not exist on type 'unknown'.\nsrc/pages/Login.tsx(16,15): error TS2339: Property 'refreshToken' does not exist on type 'unknown'.\nsrc/pages/Login.tsx(17,50): error TS2339: Property 'refreshToken' does not exist on type 'unknown'.\nsrc/pages/MessagesList.tsx(13,28): error TS2339: Property 'conversations' does not exist on type 'unknown'.\nsrc/pages/MyProfile.tsx(17,25): error TS2339: Property 'posts' does not exist on type 'unknown'.\nsrc/pages/PostDetail.tsx(21,20): error TS2339: Property 'post' does not exist on type 'unknown'.\nsrc/pages/PostDetail.tsx(23,25): error TS2339: Property 'comments' does not exist on type 'unknown'.\nsrc/pages/Register.tsx(15,24): error TS2339: Property 'accessToken' does not exist on type 'unknown'.\nsrc/pages/Register.tsx(16,15): error TS2339: Property 'refreshToken' does not exist on type 'unknown'.\nsrc/pages/Register.tsx(17,50): error TS2339: Property 'refreshToken' does not exist on type 'unknown'.\nsrc/pages/SetupProfile.tsx(27,25): error TS2339: Property 'profile' does not exist on type 'unknown'.\nsrc/pages/UserProfile.tsx(27,23): error TS2339: Property 'profile' does not exist on type 'unknown'.\nsrc/pages/UserProfile.tsx(28,32): error TS2339: Property 'friendshipStatus' does not exist on type 'unknown'.\nsrc/pages/UserProfile.tsx(30,27): error TS2339: Property 'posts' does not exist on type 'unknown'.\n\n",
+      "source": "initial_generation"
+    },
+    {
+      "iteration": 0,
+      "errors": "src/pages/Register.tsx(15,24): error TS2339: Property 'accessToken' does not exist on type 'unknown'.\nsrc/pages/Register.tsx(16,15): error TS2339: Property 'refreshToken' does not exist on type 'unknown'.\nsrc/pages/Register.tsx(17,50): error TS2339: Property 'refreshToken' does not exist on type 'unknown'.\nsrc/pages/SetupProfile.tsx(27,25): error TS2339: Property 'profile' does not exist on type 'unknown'.\nsrc/pages/UserProfile.tsx(27,23): error TS2339: Property 'profile' does not exist on type 'unknown'.\nsrc/pages/UserProfile.tsx(28,32): error TS2339: Property 'friendshipStatus' does not exist on type 'unknown'.\nsrc/pages/UserProfile.tsx(30,27): error TS2339: Property 'posts' does not exist on type 'unknown'.\n\n",
+      "source": "build_fix_1"
+    }
+  ],
+  "fixerHistory": [
+    {
+      "iteration": 0,
+      "filesModified": [
+        "src/contexts/AuthContext.tsx",
+        "src/pages/Conversation.tsx",
+        "src/pages/EditPost.tsx",
+        "src/pages/EditProfile.tsx",
+        "src/pages/Friends.tsx",
+        "src/pages/HomeFeed.tsx",
+        "src/pages/Login.tsx",
+        "src/pages/MessagesList.tsx",
+        "src/pages/MyProfile.tsx",
+        "src/pages/PostDetail.tsx"
+      ]
+    },
+    {
+      "iteration": 0,
+      "filesModified": [
+        "src/pages/Register.tsx",
+        "src/pages/SetupProfile.tsx",
+        "src/pages/UserProfile.tsx"
+      ]
+    },
+    {
+      "iteration": 1,
+      "filesModified": [
+        "src/components/PostCard.tsx",
+        "src/pages/EditPost.tsx"
+      ]
+    },
+    {
+      "iteration": 2,
+      "filesModified": [
+        "src/pages/Settings.tsx"
+      ]
+    },
+    {
+      "iteration": 3,
+      "filesModified": [
+        "src/pages/EditProfile.tsx"
+      ]
+    },
+    {
+      "iteration": 4,
+      "filesModified": [
+        "src/pages/MyProfile.tsx"
+      ]
+    },
+    {
+      "iteration": 5,
+      "filesModified": [
+        "src/pages/CreatePost.tsx"
+      ]
+    },
+    {
+      "iteration": 6,
+      "filesModified": [
+        "src/pages/PostDetail.tsx"
+      ]
+    },
+    {
+      "iteration": 7,
+      "filesModified": [
+        "src/pages/Register.tsx"
+      ]
+    },
+    {
+      "iteration": 8,
+      "filesModified": [
+        "src/pages/MessagesList.tsx"
+      ]
+    },
+    {
+      "iteration": 9,
+      "filesModified": [
+        "src/components/PostCard.tsx",
+        "src/pages/HomeFeed.tsx"
+      ]
+    },
+    {
+      "iteration": 10,
+      "filesModified": [
+        "src/pages/SetupProfile.tsx"
+      ]
+    },
+    {
+      "iteration": 11,
+      "filesModified": [
+        "src/pages/Conversation.tsx"
+      ]
+    },
+    {
+      "iteration": 12,
+      "filesModified": []
+    },
+    {
+      "iteration": 13,
+      "filesModified": [
+        "src/pages/Friends.tsx"
+      ]
+    },
+    {
+      "iteration": 14,
+      "filesModified": [
+        "src/pages/UserProfile.tsx"
+      ]
+    },
+    {
+      "iteration": 15,
+      "filesModified": [
+        "src/components/PostCard.tsx",
+        "src/pages/UserProfile.tsx"
+      ]
+    }
+  ]
+}
